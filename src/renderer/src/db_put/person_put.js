@@ -22,8 +22,18 @@ const assist_person_map = {
   roepnaam: {
     key: "nickname"
   },
-  straat: { // Assist export changed adres to straat!
+  // Assist export changed adres to straat!
+  adres: {
     key: "address"
+  },
+  straat: {
+    key: "street"
+  },
+  nr: {
+    key: "street_nr"
+  },
+  bus: {
+    key: "street_bus"
   },
   postcode: {
     key: "address_zipcode"
@@ -110,9 +120,8 @@ const person_assist_import = async (file, member_period) => {
     const prsn = {};
     let is_member = false;
 
-    Object.keys(a_per).forEach((a_per_key) => {
-      let norm_key = get_search_str(a_per_key);
-      let a_val = a_per[a_per_key];
+    Object.entries(a_per).forEach(([a_per_key, a_val]) => {
+      const norm_key = get_search_str(a_per_key);
 
       if ((norm_key in assist_person_map) && !('ignore' in assist_person_map[norm_key])){
         if ('process' in assist_person_map[norm_key]){
@@ -128,6 +137,27 @@ const person_assist_import = async (file, member_period) => {
         }
       }
     });
+
+    // assist export changed from adres to straat, nr and bus
+    if (!prsn.hasOwnProperty('address')
+      && prsn.hasOwnProperty('street')
+      && prsn.hasOwnProperty('street_nr')
+      && prsn.hasOwnProperty('street_bus')
+    ) {
+      let address = prsn.street;
+      if (prsn.street_nr) {
+        address += ' ';
+        address += prsn.street_nr;
+      }
+      if (prsn.street_bus) {
+        address += ' /';
+        address += prsn.street_bus;
+      }
+      delete prsn.street;
+      delete prsn.street_nr;
+      delete prsn.street_bus;
+      prsn.address = address;
+    }
 
     const full_name = prsn.firstname + ' ' + prsn.surname;
 
